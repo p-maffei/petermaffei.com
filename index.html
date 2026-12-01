@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peter Maffei · GIS</title>
+<meta name="description" content="Peter Maffei, geospatial developer: Python and ArcPy tools, spatial data pipelines, automation and web maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, competent, technical; a field sheet, not a sales page
+   IDEA: the page behaves like a survey map sheet, with Peter's specialty (drive-time isochrones) as the main figure
+   PICTURE: live-drawn terrain contours with nested 5/10/15-minute drive-time rings around a site
+   COLOUR and TYPE: land paper, contour brown, sea blue band, magenta route accent; Overpass (highway-sign lettering)
+   LAYOUT: full-bleed map hero with a legend panel; work as map plates; cartography strip; toolkit; contact */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6ede8);--soft:light-dark(#4b5d66,#9fb3b8);
+--sea:light-dark(#bfe3ee,#123542);--brown:light-dark(#a8551b,#d08a52);--mag:light-dark(#d6127e,#ff4fa8);
+--panel:light-dark(#ffffff,#10252f);--rule:light-dark(#13242e,#3d5864);--road:light-dark(#ffffff,#29444f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0;font-weight:800}
+h2{font-size:clamp(30px,4vw,44px)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+nav .mark{font-weight:800;text-decoration:none;margin-right:auto}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:6px 0}
+nav a:hover{color:var(--mag)}
+
+/* hero */
+.hero{position:relative;min-height:min(78vh,700px);border-bottom:2px solid var(--ink);display:flex;align-items:flex-end}
+.map{position:absolute;inset:0}
+.map svg{width:100%;height:100%;display:block}
+.legend{position:relative;margin:clamp(16px,4vw,56px) max(5vw,16px);max-width:470px;background:var(--panel);border:2px solid var(--ink);padding:26px 28px 24px;box-shadow:8px 8px 0 var(--sea)}
+.legend h1{font-size:clamp(40px,5.4vw,58px)}
+.role{font-size:20px;font-weight:600;color:var(--brown);margin:10px 0 12px}
+.legend p{margin:0 0 18px}
+.keys{list-style:none;margin:0 0 20px;padding:12px 0 0;border-top:1px solid var(--rule);display:grid;gap:6px;font-size:14px;color:var(--soft)}
+.keys li{display:flex;align-items:center;gap:10px}
+.sw{flex:none;width:26px;height:12px;border:2px solid var(--mag);background:color-mix(in srgb,var(--mag) 22%,transparent)}
+.sw.r{border:0;height:5px;background:var(--road);box-shadow:0 0 0 1.5px var(--soft)}
+.sw.c{border:0;border-top:2px solid var(--brown);background:none;height:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);text-decoration:none;font-weight:800;font-size:15px;background:var(--panel)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:hover{border-color:var(--mag)}
+
+/* work */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:28px}
+.head p{margin:0;color:var(--soft);max-width:52ch}
+.plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px}
+.plate{border:2px solid var(--ink);background:var(--panel);display:grid;grid-template-rows:auto 1fr}
+.plate.lead{grid-column:1/-1;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:none}
+.thumb{aspect-ratio:16/9;background:var(--bg);border-bottom:2px solid var(--ink);overflow:hidden}
+.lead .thumb{aspect-ratio:auto;min-height:300px;border-bottom:0;border-right:2px solid var(--ink)}
+.thumb svg{width:100%;height:100%;display:block}
+.body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px}
+.body h3{font-size:26px}
+.body p{margin:0}
+.kind{font-size:14px;font-weight:600;color:var(--brown)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.tags li{font-size:13px;font-weight:600;padding:3px 9px;border:1px solid var(--rule);border-radius:2px}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:auto;padding-top:6px}
+.links a{font-weight:800;font-size:15px;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--mag);min-height:32px;display:inline-flex;align-items:center}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+
+/* cartography */
+.carto{background:var(--sea);border-block:2px solid var(--ink)}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.strip figure{flex:0 0 min(300px,78vw);scroll-snap-align:start;margin:0;background:var(--panel);border:2px solid var(--ink)}
+.strip svg{display:block;width:100%;aspect-ratio:4/3;border-bottom:2px solid var(--ink)}
+.strip figcaption{padding:12px 14px 14px;font-size:15px}
+.strip b{display:block}
+.strip span{color:var(--soft);font-size:14px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:800 20px Overpass,sans-serif;cursor:pointer}
+
+/* toolkit + experience */
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;margin-top:24px}
+.kit h3{font-size:17px;border-top:2px solid var(--ink);padding-top:8px;margin-bottom:6px}
+.kit p{margin:0;color:var(--soft);font-size:16px}
+.kit .now h3{border-color:var(--mag)}
+.jobs{list-style:none;margin:24px 0 0;padding:0}
+.jobs li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--rule)}
+.jobs .yr{font-weight:800;color:var(--brown);white-space:nowrap}
+.jobs b{display:block}
+.jobs span{color:var(--soft);font-size:16px}
+
+/* contact */
+footer{background:var(--ink);color:var(--bg)}
+footer h2{color:var(--bg)}
+footer p{max-width:56ch;opacity:.85}
+footer .btn{background:transparent;color:var(--bg);border-color:var(--bg)}
+footer .btn.main{background:var(--bg);color:var(--ink)}
+.addr{font-size:15px;opacity:.75;margin-top:14px}
+
+@media(max-width:860px){
+ .plate.lead{grid-template-columns:none}
+ .lead .thumb{min-height:0;aspect-ratio:16/9;border-right:0;border-bottom:2px solid var(--ink)}
+ .two{grid-template-columns:none}
+}
+@media(max-width:600px){
+ .hero{display:block;min-height:0}
+ .map{position:relative;height:300px;border-bottom:2px solid var(--ink)}
+ .legend{margin:16px;box-shadow:5px 5px 0 var(--sea)}
+ .kit{grid-template-columns:none}
+ nav .wrap{gap:4px 16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ring{animation:none!important}}
+.ring{animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both;transform-box:view-box}
+@keyframes grow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+ <div class="wrap">
+  <a class="mark" href="#top">Peter Maffei</a>
+  <a href="#work">Work</a>
+  <a href="#maps">Maps</a>
+  <a href="#about">About</a>
+  <a href="resume.pdf">Resume</a>
+  <a href="#contact">Contact</a>
+ </div>
+</nav>
+
+<header class="hero" id="top">
+ <div class="map" id="map" aria-hidden="true"></div>
+ <div class="legend">
+  <h1>Peter Maffei</h1>
+  <div class="role">Geospatial developer: Python, spatial data and automation</div>
+  <p>I write the code behind spatial analysis: Python and ArcPy tools, automated workflows, and clean data that other people can build on. So far that has been in commercial real estate. Next: spatial data pipelines with PostGIS and web maps in code.</p>
+  <ul class="keys">
+   <li><span class="sw"></span>Analysis layer: drive-time areas</li>
+   <li><span class="sw r"></span>Network layer: roads</li>
+   <li><span class="sw c"></span>Terrain layer: contours, generated live</li>
+  </ul>
+  <div class="btns">
+   <a class="btn main" href="resume.pdf">Resume (PDF)</a>
+   <a class="btn" href="https://github.com/p-maffei">GitHub</a>
+   <a class="btn" href="https://www.linkedin.com/in/petermaffei">LinkedIn</a>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="work">
+ <div class="wrap">
+  <div class="head">
+   <h2>Selected work</h2>
+   <p>Each project opens a short case study: the problem, the data, the method and what it produced.</p>
+  </div>
+  <div class="plates" id="plates"></div>
+  <p class="note">Mockup: case-study pages and app links are the next pages to build.</p>
+ </div>
+</section>
+
+<section class="band carto" id="maps">
+ <div class="wrap">
+  <div class="head">
+   <h2>Cartography</h2>
+   <div class="arrows"><button type="button" id="prev" aria-label="Previous map">‹</button><button type="button" id="next" aria-label="Next map">›</button></div>
+  </div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Map gallery"></div>
+  <p class="note">Placeholder plates: swap in your exported maps.</p>
+ </div>
+</section>
+
+<section class="band" id="about">
+ <div class="wrap two">
+  <div>
+   <h2>Toolkit</h2>
+   <div class="kit">
+    <div><h3>Code and data</h3><p>Python, ArcPy, SQL, custom geoprocessing tools, batch automation, data cleaning and QC</p></div>
+    <div><h3>Spatial analysis</h3><p>Site selection, drive-time and trade-area analysis, demographics, network analysis, raster and terrain modelling</p></div>
+    <div><h3>Platforms</h3><p>ArcGIS Pro, ArcGIS Online, Business Analyst, Network Analyst, ModelBuilder, Google Earth Engine, Blender</p></div>
+    <div class="now"><h3>Learning now</h3><p>PostGIS, Git and GitHub, web mapping</p></div>
+   </div>
+  </div>
+  <div>
+   <h2>Experience</h2>
+   <ul class="jobs">
+    <li><span class="yr">Now</span><div><b>GIS Analyst, IDS Real Estate Group</b><span>Site selection, trade-area analysis and investment research for commercial real estate; automated workflows and standardized data inputs.</span></div></li>
+    <li><span class="yr">2024</span><div><b>B.A. Geography/GIS&amp;T, UCLA</b><span>Coursework in spatial analysis, remote sensing, hydrology and cartography.</span></div></li>
+   </ul>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band" id="contact">
+ <div class="wrap">
+  <h2>Let's talk</h2>
+  <p>Open to GIS developer, spatial data engineering and location intelligence roles: remote, California or Philadelphia.</p>
+  <div class="btns">
+   <a class="btn main" href="mailto:hello@petermaffei.com">Email me</a>
+   <a class="btn" href="https://github.com/p-maffei">GitHub</a>
+   <a class="btn" href="https://www.linkedin.com/in/petermaffei">LinkedIn</a>
+  </div>
+  <div class="addr">hello@petermaffei.com · sample address and LinkedIn link, replace with yours</div>
+ </div>
+</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const probe=document.createElement('i');probe.hidden=true;document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+const fix=s=>s.replace(/(fill|stroke)="var\((--[\w-]+)\)"/g,(m,a,v)=>`${a}="${css(v)}"`);
+
+/* ---------- terrain + isochrone hero ---------- */
+const box=document.getElementById('map');
+const peaks=[[.18,.25,.9,.22],[.42,.78,.7,.2],[.86,.2,1,.25],[.95,.85,.6,.18],[.6,.5,.35,.3]];
+const elev=(x,y)=>{let v=0;for(const[px,py,h,s]of peaks){const d=(x-px)**2+(y-py)**2;v+=h*Math.exp(-d/(2*s*s))}
+ return v+.04*Math.sin(x*11)*Math.cos(y*9)};
+const EDGES={1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[3,0],[2,1]],6:[[0,2]],7:[[3,0]],8:[[3,0]],9:[[0,2]],10:[[0,1],[3,2]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};
+function contours(W,H,step,level){
+ const nx=Math.ceil(W/step),ny=Math.ceil(H/step),g=[];
+ for(let j=0;j<=ny;j++){g[j]=[];for(let i=0;i<=nx;i++)g[j][i]=elev(i*step/W,j*step/H*H/W*1.6)}
+ let d='';
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const tl=g[j][i],tr=g[j][i+1],br=g[j+1][i+1],bl=g[j+1][i];
+  const c=(tl>level)*8+(tr>level)*4+(br>level)*2+(bl>level);
+  if(!EDGES[c])continue;
+  const x=i*step,y=j*step,t=(a,b)=>(level-a)/(b-a);
+  const P=e=>e===0?[x+step*t(tl,tr),y]:e===1?[x+step,y+step*t(tr,br)]:e===2?[x+step*t(bl,br),y+step]:[x,y+step*t(tl,bl)];
+  for(const[a,b]of EDGES[c]){const p=P(a),q=P(b);d+=`M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`}
+ }
+ return d;
+}
+const roadsA=[-.35,1.15,2.55,3.75,5.05];
+function ring(cx,cy,R,k){
+ let d='';
+ for(let n=0;n<=140;n++){
+  const th=n/140*Math.PI*2;let b=0;
+  for(const a of roadsA)b+=Math.max(0,Math.cos(th-a))**8;
+  const r=R*(.78+.42*b)*(1+.05*Math.sin(4*th+k));
+  d+=(n?'L':'M')+(cx+r*Math.cos(th)).toFixed(1)+' '+(cy+r*Math.sin(th)).toFixed(1);
+ }
+ return d+'Z';
+}
+function drawMap(){
+ const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+ const narrow=W<600,cx=narrow?W*.55:W*.68,cy=H*(narrow?.5:.46),U=Math.min(W,H);
+ const brown=css('--brown'),mag=css('--mag'),road=css('--road'),ink=css('--ink'),bg=css('--bg');
+ let s=`<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g fill="none" stroke="${brown}" stroke-linecap="round">`;
+ for(let L=.12,n=0;L<1.1;L+=.07,n++)s+=`<path d="${contours(W,H,Math.max(9,W/110),L)}" stroke-width="${n%5===4?1.6:.7}" opacity="${n%5===4?.75:.45}"/>`;
+ s+='</g>';
+ /* roads */
+ const len=U*.62;
+ for(const a of roadsA){let d=`M${cx} ${cy}`;
+  for(let t=.1;t<=1.6;t+=.1){const an=a+.12*Math.sin(t*3.2);d+=`L${(cx+Math.cos(an)*len*t).toFixed(1)} ${(cy+Math.sin(an)*len*t).toFixed(1)}`}
+  s+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="5" opacity=".55"/><path d="${d}" fill="none" stroke="${road}" stroke-width="2.6"/>`}
+ /* isochrones */
+ const R=[U*.13,U*.23,U*.33],lab=['5 min','10 min','15 min'];
+ for(let i=2;i>=0;i--)s+=`<path class="ring" style="transform-origin:${cx}px ${cy}px;animation-delay:${(2-i)*.18}s" d="${ring(cx,cy,R[i],i)}" fill="${mag}" fill-opacity=".14" stroke="${mag}" stroke-width="2.2"/>`;
+ for(let i=0;i<3;i++){const th=-Math.PI/2-.95,r=R[i]*.82;
+  s+=`<text x="${(cx+r*Math.cos(th)).toFixed(1)}" y="${(cy+r*Math.sin(th)).toFixed(1)}" font-family="Overpass,sans-serif" font-weight="800" font-size="${narrow?12:14}" fill="${mag}" stroke="${bg}" stroke-width="4" paint-order="stroke" text-anchor="middle">${lab[i]}</text>`}
+ s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${bg}" stroke="${ink}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="${ink}"/>`;
+ s+=`<text x="${cx+14}" y="${cy+22}" font-family="Overpass,sans-serif" font-weight="800" font-size="14" fill="${ink}" stroke="${bg}" stroke-width="4" paint-order="stroke">Site A</text></svg>`;
+ box.innerHTML=s;
+}
+const mapObs=new ResizeObserver(drawMap);mapObs.observe(box);
+
+/* ---------- project thumbnails (decorative) ---------- */
+const T={
+ drive:()=>{let s='';for(let i=3;i>0;i--)s+=`<path d="${ring(200,112,i*30,i)}" fill="var(--mag)" fill-opacity=".14" stroke="var(--mag)" stroke-width="2"/>`;
+  for(let i=0;i<46;i++){const a=i*2.4,r=12+((i*37)%95);s+=`<circle cx="${(200+r*Math.cos(a)*1.5).toFixed(0)}" cy="${(112+r*Math.sin(a)*.9).toFixed(0)}" r="${2+(i%3)}" fill="var(--ink)" opacity=".55"/>`}
+  return s+`<circle cx="200" cy="112" r="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`},
+ ndvi:()=>{let s='';const c=['#e9e2c3','#c9d98f','#8fbf5a','#4f9a3a','#25692a'];
+  for(let y=0;y<9;y++)for(let x=0;x<16;x++){const v=Math.sin(x*.5+y*.3)+Math.cos(y*.7-x*.2)+((x*7+y*13)%5)/5;
+   s+=`<rect x="${x*25}" y="${y*25}" width="25" height="25" fill="${c[Math.max(0,Math.min(4,Math.floor(v+2)))]}"/>`}return s},
+ hydro:()=>{let s='';const br=(x,y,a,l,w,n)=>{if(n<0)return;const x2=x+Math.cos(a)*l,y2=y+Math.sin(a)*l;
+   s+=`<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${x2.toFixed(0)}" y2="${y2.toFixed(0)}" stroke="#2b7fae" stroke-width="${w}" stroke-linecap="round"/>`;
+   br(x2,y2,a-.5-(n%2)*.2,l*.72,w*.68,n-1);br(x2,y2,a+.45,l*.7,w*.68,n-1)};
+  s+=`<path d="M20 30Q140 0 210 60T390 40V225H20Z" fill="var(--sea)" opacity=".5"/>`;br(200,224,-Math.PI/2,62,6,6);return s},
+ wine:()=>{let s='';const cl=[[90,80],[170,150],[280,70],[330,170]];
+  s+=`<path d="M40 20L120 30 180 90 260 120 360 210H20Z" fill="var(--sea)" opacity=".35"/>`;
+  cl.forEach(([x,y],k)=>{s+=`<ellipse cx="${x}" cy="${y}" rx="52" ry="32" fill="none" stroke="var(--brown)" stroke-dasharray="4 4"/>`;
+   for(let i=0;i<22;i++){const a=i*2.39+k,r=(i%7)*5;s+=`<circle cx="${(x+r*Math.cos(a)*1.4).toFixed(0)}" cy="${(y+r*Math.sin(a)*.8).toFixed(0)}" r="2.6" fill="#7b1e3a"/>`}});return s}
+};
+const svgWrap=(k)=>fix(`<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${T[k]()}</svg>`);
+
+const projects=[
+ {k:'drive',lead:1,kind:'Python toolbox · open source',t:'ArcGIS drive-time tools',
+  d:'A set of ArcGIS script tools that process generated drive-time feature classes and attach demographic data, turning a manual site-selection step into a repeatable one.',
+  tags:['Python','ArcPy','Network Analyst','Business Analyst'],
+  links:[['Read the case study','projects/drive-time-tools.html'],['Code on GitHub','https://github.com/p-maffei/arc-gis-drive-time-tools']]},
+ {k:'ndvi',kind:'Web app · remote sensing',t:'NDVI and image explorer',
+  d:'A Google Earth Engine app that builds a Landsat 7 composite for any country and maps vegetation health with NDVI.',
+  tags:['JavaScript','Earth Engine API','Landsat 7'],links:[['Read the case study','projects/ndvi-explorer.html'],['Open the app','#']]},
+ {k:'hydro',kind:'Terrain analysis',t:'Hydrology of the Tibetan Plateau',
+  d:'Watersheds and stream networks derived from a raw DEM with a custom sink-filling tool, then checked against HydroSHEDS.',
+  tags:['DEM processing','Watershed delineation','HydroSHEDS'],links:[['Read the case study','projects/tibetan-hydrology.html']]},
+ {k:'wine',kind:'Research app · UCLA',t:'The New California Wine Atlas',
+  d:'With Prof. Michael Shin, profiled the terrain and climate of vineyards inside California’s American Viticultural Areas.',
+  tags:['Python','ArcGIS Online','Climate data'],links:[['Read the case study','projects/wine-atlas.html'],['Open the app','#']]}
+];
+function renderAll(){
+document.getElementById('plates').innerHTML=projects.map(p=>`
+ <article class="plate${p.lead?' lead':''}">
+  <div class="thumb">${svgWrap(p.k)}</div>
+  <div class="body">
+   <div class="kind">${p.kind}</div>
+   <h3>${p.t}</h3>
+   <p>${p.d}</p>
+   <ul class="tags">${p.tags.map(x=>`<li>${x}</li>`).join('')}</ul>
+   <div class="links">${p.links.map(([l,h])=>`<a href="${h}">${l}</a>`).join('')}</div>
+  </div>
+ </article>`).join('');
+
+/* ---------- cartography strip ---------- */
+const maps=[
+ ['Point Dume topographic','ArcGIS Pro and Blender, USGS style'],
+ ['San Francisco Bay, 1873','Georeferenced and hillshaded with SRTM'],
+ ['Grand Teton National Park','Plan-oblique relief'],
+ ['Dunsmuir quadrangle, 1935','Historic USGS sheet with DEM shading'],
+ ['Oil fields of Los Angeles County','3D heat map in Blender'],
+ ['Chiang Mai, Ping River basin','Circular plan-oblique, Sentinel-2 water']
+];
+const plate=i=>{let s=`<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="225" fill="var(--bg)"/>`;
+ for(let r=1;r<9;r++){let d='';for(let n=0;n<=60;n++){const th=n/60*6.283,rr=r*15*(1+.18*Math.sin(3*th+i)+.08*Math.cos(5*th-i));
+  d+=(n?'L':'M')+(150+Math.cos(th)*rr*1.3).toFixed(1)+' '+(112+Math.sin(th)*rr*.9).toFixed(1)}
+  s+=`<path d="${d}Z" fill="none" stroke="var(--brown)" stroke-width="${r%4?0.8:1.6}" opacity=".7"/>`}
+ return fix(s+'</svg>')};
+strip.innerHTML=maps.map(([t,s],i)=>`<figure>${plate(i)}<figcaption><b>${t}</b><span>${s}</span></figcaption></figure>`).join('');
+}
+const strip=document.getElementById('strip');
+renderAll();
+const redraw=()=>{drawMap();renderAll()};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const go=dir=>{const f=strip.querySelector('figure');strip.scrollBy({left:dir*(f.offsetWidth+18),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>go(-1));
+document.getElementById('next').addEventListener('click',()=>go(1));
+strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+}
+</script>
+</body>
+</html>
