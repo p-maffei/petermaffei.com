@@ -13,7 +13,7 @@ projects/             one case-study page per featured project (to build)
   tibetan-hydrology.html
   wine-atlas.html
 img/                  map exports and project screenshots (to add)
-CNAME                 custom domain for GitHub Pages
+CNAME                 (add back after the domain points to GitHub: contains petermaffei.com)
 ```
 
 ## Before going live
