@@ -9,6 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+  .strip img{cursor:zoom-in}
+#lightbox{padding:0;border:2px solid var(--ink);background:var(--panel);color:var(--ink);max-width:94vw;max-height:94vh}
+#lightbox::backdrop{background:rgb(0 0 0 / .75)}
+#lightbox img{display:block;max-width:92vw;max-height:84vh;width:auto;height:auto}
+#lightbox p{margin:0;padding:10px 14px;font-weight:600}
+#lightbox button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:800 22px sans-serif;cursor:pointer}
 /* VOICE: calm, competent, technical; a field sheet, not a sales page
    IDEA: the page behaves like a survey map sheet, with Peter's specialty (drive-time isochrones) as the main figure
    PICTURE: live-drawn terrain contours with nested 5/10/15-minute drive-time rings around a site
@@ -76,8 +82,9 @@ nav a:hover{color:var(--mag)}
 /* cartography */
 .carto{background:var(--sea);border-block:2px solid var(--ink)}
 .strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
-.strip figure{flex:0 0 min(300px,78vw);scroll-snap-align:start;margin:0;background:var(--panel);border:2px solid var(--ink)}
-.strip svg,.strip img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:2px solid var(--ink)}
+.strip figure{flex:0 0 auto;width:min-content;scroll-snap-align:start;margin:0;background:var(--panel);border:2px solid var(--ink)}
+.strip svg{display:block;width:min(300px,78vw);aspect-ratio:4/3;border-bottom:2px solid var(--ink)}
+.strip img{display:block;height:clamp(220px,40vh,340px);width:auto;max-width:85vw;object-fit:contain;border-bottom:2px solid var(--ink)}
 .strip figcaption{padding:12px 14px 14px;font-size:15px}
 .strip b{display:block}
 .strip span{color:var(--soft);font-size:14px}
@@ -172,7 +179,6 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
    <div class="arrows"><button type="button" id="prev" aria-label="Previous map">‹</button><button type="button" id="next" aria-label="Next map">›</button></div>
   </div>
   <div class="strip" id="strip" tabindex="0" aria-label="Map gallery"></div>
-  <p class="note">Placeholder plates: swap in your exported maps.</p>
  </div>
 </section>
 
@@ -211,6 +217,11 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
  </div>
 </footer>
 
+<dialog id="lightbox">
+ <img alt="">
+ <p></p>
+ <button type="button" aria-label="Close">×</button>
+</dialog>
 <script>
 {
 const NS='http://www.w3.org/2000/svg';
@@ -323,12 +334,12 @@ document.getElementById('plates').innerHTML=projects.map(p=>`
 /* ---------- cartography strip ---------- */
 /* Each map: [title, caption, optional image path like 'img/point-dume.jpg'] */
 const maps=[
- ['Point Dume topographic','ArcGIS Pro and Blender, USGS style'],
- ['San Francisco Bay, 1873','Georeferenced and hillshaded with SRTM'],
- ['Grand Teton National Park','Plan-oblique relief'],
- ['Dunsmuir quadrangle, 1935','Historic USGS sheet with DEM shading'],
- ['Oil fields of Los Angeles County','3D heat map in Blender'],
- ['Chiang Mai, Ping River basin','Circular plan-oblique, Sentinel-2 water']
+ ['Point Dume topographic','ArcGIS Pro and Blender, USGS style','img/pointdume.jpg'],
+ ['San Francisco Bay, 1873','Georeferenced and hillshaded with SRTM','img/bayarea.jpg'],
+ ['Spain Olive Production','Dot Density Map','img/spain_olives.jpg'],
+ ['Dunsmuir quadrangle, 1935','Historic USGS sheet with DEM shading','img/shasta.jpg'],
+ ['Le Havre, France','WPA Poster Style','img/lehavre.jpg'],
+ ['Chiang Mai, Ping River basin','Circular plan-oblique, Sentinel-2 water','img/chiangmai.jpg']
 ];
 const plate=i=>{let s=`<svg viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="225" fill="var(--bg)"/>`;
  for(let r=1;r<9;r++){let d='';for(let n=0;n<=60;n++){const th=n/60*6.283,rr=r*15*(1+.18*Math.sin(3*th+i)+.08*Math.cos(5*th-i));
@@ -346,6 +357,13 @@ const go=dir=>{const f=strip.querySelector('figure');strip.scrollBy({left:dir*(f
 document.getElementById('prev').addEventListener('click',()=>go(-1));
 document.getElementById('next').addEventListener('click',()=>go(1));
 strip.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'){e.preventDefault();go(1)}});
+const lb=document.getElementById('lightbox'),lbImg=lb.querySelector('img');
+strip.addEventListener('click',e=>{
+  const im=e.target.closest('img');if(!im)return;
+  lbImg.src=im.src;lbImg.alt=im.alt;lb.querySelector('p').textContent=im.alt;
+  lb.showModal();
+});
+lb.addEventListener('click',e=>{if(e.target===lb||e.target.closest('button'))lb.close()});
 }
 </script>
 </body>
