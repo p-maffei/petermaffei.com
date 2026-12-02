@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NDVI and Image Explorer · Peter Maffei</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6ede8);--soft:light-dark(#4b5d66,#9fb3b8);--brown:light-dark(#a8551b,#d08a52);--mag:light-dark(#d6127e,#ff4fa8);--rule:light-dark(#13242e,#3d5864)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+a{color:inherit;text-decoration-color:var(--mag);text-decoration-thickness:2px;text-underline-offset:4px}
+.back{font-weight:800;font-size:15px}
+h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:28px 0 8px}
+h2{font-size:24px;margin:40px 0 10px;border-top:2px solid var(--ink);padding-top:12px}
+.kind{color:var(--brown);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+.btn.main{background:var(--ink);color:var(--bg)}
+img{max-width:100%;border:2px solid var(--ink);display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+code{font-size:14px;overflow-wrap:anywhere}
+li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../#work">← All work</a>
+
+<div class="kind">Web app · remote sensing</div>
+<h1>NDVI and Image Explorer</h1>
+<p>A Google Earth Engine app for browsing Landsat 8 imagery and vegetation health (NDVI) for any county-level area in the world, for any year from 2013 to 2023. Built for GEOG 182C, Advanced Remote Sensing (Dr. Bo Zhou), UCLA, and revisited in 2026.</p>
+
+<div class="btns">
+ <a class="btn main" href="https://ee-pmaffei.projects.earthengine.app/view/imagery-and-ndvi-explorer-by-peter-maffei">Open the app</a>
+ <a class="btn" href="https://github.com/p-maffei/gee-ndvi-explorer">Code on GitHub</a>
+</div>
+
+<img src="../img/ndvi.jpg" alt="The NDVI explorer showing a county with the NDVI layer and legend">
+
+<h2>What it does</h2>
+<ol>
+ <li>Pick a country, then a state or province, then a county. Each list fills in from the one before it.</li>
+ <li>Pick a year with the date slider.</li>
+ <li>The map zooms to that area and shows a true-color composite of every clear Landsat 8 scene that year, an NDVI layer with a legend, and the area's boundary.</li>
+</ol>
+
+<h2>How it works</h2>
+<ul>
+ <li><b>Cascading selection:</b> three levels of FAO GAUL boundaries drive the dropdowns, sorted alphabetically with the United States first.</li>
+ <li><b>Cloud masking:</b> bit 6 of the <code>QA_PIXEL</code> band flags clear pixels; everything else is masked out.</li>
+ <li><b>Scaling:</b> Collection 2 digital numbers are converted to surface reflectance (× 0.0000275, − 0.2).</li>
+ <li><b>NDVI:</b> (NIR − Red) / (NIR + Red), using bands <code>SR_B5</code> and <code>SR_B4</code>.</li>
+ <li><b>Compositing:</b> a per-pixel median across the year's clear scenes removes leftover clouds and shadows, clipped to the selected area.</li>
+</ul>
+
+<h2>Reading the NDVI layer</h2>
+<table>
+ <tr><th>NDVI</th><th>Color</th><th>Typical surface</th></tr>
+ <tr><td>Below 0</td><td>Blue</td><td>Water, snow, ice, cloud</td></tr>
+ <tr><td>About 0 to 0.1</td><td>White</td><td>Bare soil, rock, sand, pavement</td></tr>
+ <tr><td>About 0.2 to 0.5</td><td>Light green</td><td>Grassland, shrubs, young crops</td></tr>
+ <tr><td>About 0.6 and up</td><td>Green</td><td>Dense, healthy vegetation</td></tr>
+</table>
+
+<h2>Data</h2>
+<ul>
+ <li>Landsat 8 Collection 2, Level 2 surface reflectance (<code>LANDSAT/LC08/C02/T1_L2</code>)</li>
+ <li>FAO GAUL administrative boundaries, levels 0–2</li>
+</ul>
+
+<h2>What I'd improve next</h2>
+<ul>
+ <li>Replace the 365-day date slider with a year dropdown.</li>
+ <li>Add a chart of mean NDVI over time for the selected area.</li>
+ <li>Merge in Landsat 9 (2021 onward) for more clear scenes per year.</li>
+</ul>
+
+<h2>Changelog</h2>
+<ul>
+ <li><b>December 2026:</b> stretched NDVI to the full −1 to 1 range so colors match the legend.</li>
+ <li><b>2024:</b> original version for GEOG 182C at UCLA.</li>
+</ul>
+
+<p><a class="back" href="../#work">← All work</a></p>
+</main>
+</body>
+</html>
