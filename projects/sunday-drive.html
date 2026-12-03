@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunday Drive · Peter Maffei</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6ede8);--soft:light-dark(#4b5d66,#9fb3b8);--brown:light-dark(#a8551b,#d08a52);--mag:light-dark(#d6127e,#ff4fa8);--rule:light-dark(#13242e,#3d5864)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+a{color:inherit;text-decoration-color:var(--mag);text-decoration-thickness:2px;text-underline-offset:4px}
+.back{font-weight:800;font-size:15px}
+h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:28px 0 8px}
+h2{font-size:24px;margin:40px 0 10px;border-top:2px solid var(--ink);padding-top:12px}
+.kind{color:var(--brown);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+.btn.main{background:var(--ink);color:var(--bg)}
+img{max-width:100%;max-height:640px;width:auto;height:auto;border:2px solid var(--ink);display:block;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+code{font-size:14px;overflow-wrap:anywhere}
+li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../#work">← All work</a>
+
+<div class="kind">Routing app · spatial data pipeline</div>
+<h1>Sunday Drive</h1>
+<p>A driving-route generator that optimizes for how a road feels, not how fast it is. Enter a start and an end, choose how much extra time you're willing to spend, and get routes through the curvy, quiet roads in between instead of the highway. It currently covers Malibu, the Santa Monica Mountains and Calabasas, about 46,000 directed road segments.</p>
+
+<div class="btns">
+ <a class="btn main" href="https://sunday-drive-landing.replit.app/">Open the app</a>
+ <a class="btn" href="https://github.com/p-maffei/Sunday-Drive">Code on GitHub</a>
+</div>
+
+<img src="../img/sunday-drive.jpg" alt="Sunday Drive showing a fastest route and a curvier alternative">
+
+<h2>How it works</h2>
+<ol>
+ <li><b>Baseline:</b> compute the fastest route by travel time.</li>
+ <li><b>Time budget:</b> the user adds 0 to 300 minutes on top of the fastest trip.</li>
+ <li><b>Style:</b> optional preferences for curvy, backroads or urban roads.</li>
+ <li><b>Wander search:</b> find waypoints whose A → W → B trip fits the budget, route through the best-matching ones, reject routes that retrace the same road, and remove near-duplicates.</li>
+ <li><b>Report:</b> return up to three options, each with time, distance and how its road scores compare to the fastest route.</li>
+</ol>
+
+<h2>Scoring the road network</h2>
+<p>Every road segment gets scores from 0 to 1:</p>
+<ul>
+ <li><b>Curvy:</b> total heading change per kilometer, using <code>ST_Azimuth</code> on geometry projected to UTM 11N, mapped to 0–1 by a fixed piecewise-linear scale so scores stay stable as the region grows. Residential and service roads are capped at 0.3.</li>
+ <li><b>Backroads and urban:</b> lookups by OpenStreetMap road class.</li>
+ <li><b>Travel time:</b> length over speed (posted limit, else a class default) × 1.3, calibrated against Google Maps on known trips.</li>
+</ul>
+<p>A styled route minimizes <code>length × (1 + (1 − match) × strength)</code>, where <code>match</code> is the average of the selected scores and <code>strength</code> controls how far a route may detour for better roads.</p>
+
+<h2>Architecture</h2>
+<table>
+ <tr><th>Layer</th><th>Tech</th></tr>
+ <tr><td>Data</td><td>OpenStreetMap, downloaded with OSMnx</td></tr>
+ <tr><td>Database</td><td>Postgres + PostGIS + pgRouting (Supabase)</td></tr>
+ <tr><td>Pipeline</td><td>Python and SQL</td></tr>
+ <tr><td>API</td><td>FastAPI + psycopg3</td></tr>
+ <tr><td>App</td><td>Expo / React Native, MapLibre, OpenFreeMap basemap</td></tr>
+</table>
+
+<h2>The data pipeline</h2>
+<p>The road network is rebuilt in three repeatable steps, and the live app isn't touched until the last one:</p>
+<ol>
+ <li><b>Download and stage:</b> pull the region from OpenStreetMap, drop roads cars can't use, remove orphan nodes, and load into a staging schema with keys and spatial indexes.</li>
+ <li><b>Score and check:</b> compute curvature and all scores, fail loudly on unscored road classes, and verify known routes land within expected time and distance (Pier to Topanga: 19–21 min, 17.0–17.4 km).</li>
+ <li><b>Swap:</b> one transaction moves the live tables to an archive and the staged tables to production. Rollback is one more transaction.</li>
+</ol>
+
+<h2>Security</h2>
+<ul>
+ <li>Preference names are whitelisted before reaching SQL, and all values are parameterized.</li>
+ <li>Credentials live in secrets, row-level security is on for every table, and internal functions aren't exposed to public API roles.</li>
+ <li>Inputs are bounded: strength, extra minutes and a region check.</li>
+</ul>
+
+<h2>Known limits and what's next</h2>
+<ul>
+ <li>Curvature rewards total turning rather than sharpness, so some famously twisty roads score below long, gently winding ones.</li>
+ <li>Travel times use a flat multiplier and don't model traffic lights or live traffic.</li>
+ <li>Next: suggested extra time ("+45 min gets you the best curvy roads"), GPX export, coastal and elevation scores, round trips, and rate limiting.</li>
+</ul>
+
+<p><a class="back" href="../#work">← All work</a></p>
+</main>
+</body>
+</html>

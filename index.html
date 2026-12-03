@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+  .lead .thumb img{object-position: 50% 62%}
+  .lead .thumb{position:relative}
+.lead .thumb img{position:absolute;inset:0}
   .strip img{cursor:zoom-in}
 #lightbox{padding:0;border:2px solid var(--ink);background:var(--panel);color:var(--ink);max-width:94vw;max-height:94vh}
 #lightbox::backdrop{background:rgb(0 0 0 / .75)}
@@ -303,7 +306,12 @@ const svgWrap=(k)=>fix(`<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid
 
 /* Each project: add img:'img/your-file.jpg' to replace the drawn thumbnail */
 const projects=[
- {k:'drive',lead:1,kind:'Python toolbox · open source',t:'ArcGIS drive-time tools',
+ {k:'drive',lead:1,kind:'Routing app · spatial data pipeline',t:'Sunday Drive',
+    img:'img/914.jpg',
+  d:'Finds driving routes that trade a few extra minutes for curvy, scenic back roads. A scored OpenStreetMap road network in PostGIS and pgRouting, built by a staged pipeline with automated checks and one-step rollback, served through a FastAPI service.',
+  tags:['Python','PostGIS','pgRouting','FastAPI','SQL','React Native'],
+  links:[['Read the case study','projects/sunday-drive.html'],['Open the app','https://sunday-drive-landing.replit.app/'],['Code on GitHub','https://github.com/p-maffei/Sunday-Drive']]},
+ {k:'drive',kind:'Python toolbox · open source',t:'ArcGIS drive-time tools',
   d:'A set of ArcGIS script tools that process generated drive-time feature classes and attach demographic data, turning a manual site-selection step into a repeatable one.',
   tags:['Python','ArcPy','Network Analyst','Business Analyst'],
   links:[['Read the case study','projects/drive-time-tools.html'],['Code on GitHub','https://github.com/p-maffei/arc-gis-drive-time-tools']]},
