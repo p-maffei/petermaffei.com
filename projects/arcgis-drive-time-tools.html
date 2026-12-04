@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunday Drive · Peter Maffei</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6ede8);--soft:light-dark(#4b5d66,#9fb3b8);--brown:light-dark(#a8551b,#d08a52);--mag:light-dark(#d6127e,#ff4fa8);--rule:light-dark(#13242e,#3d5864)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+a{color:inherit;text-decoration-color:var(--mag);text-decoration-thickness:2px;text-underline-offset:4px}
+.back{font-weight:800;font-size:15px}
+h1{font-size:clamp(34px,6vw,48px);line-height:1.05;margin:28px 0 8px}
+h2{font-size:24px;margin:40px 0 10px;border-top:2px solid var(--ink);padding-top:12px}
+.kind{color:var(--brown);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+.btn.main{background:var(--ink);color:var(--bg)}
+img{max-width:100%;max-height:640px;width:auto;height:auto;border:2px solid var(--ink);display:block;margin:0 auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+code{font-size:14px;overflow-wrap:anywhere}
+li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../#work">← All work</a>
+
+<div class="kind">ArcGIS Pro toolbox · Python</div>
+<h1>ArcGIS Pro Drive Time Tools</h1>
+<p>Python script tools for ArcGIS Pro that keep a drive time map layout in sync with the drive time polygon it shows, batch-export a set of drive time maps to PDF, and copy drive time ring attributes into an Excel template.</p>
+
+<div class="btns">
+ <a class="btn main" href="https://github.com/p-maffei/arc-gis-drive-time-tools">Code on GitHub</a>
+</div>
+
+<h2>The tools</h2>
+<table>
+ <tr><th>Tool</th><th>Script</th><th>What it does</th></tr>
+ <tr><td>Update Drive Time Layout</td><td><code>update_drive_time_layout.py</code></td><td>Updates the layout title, legend label and legend symbol color to match the ring currently shown in the map</td></tr>
+ <tr><td>Export Drive Time Maps</td><td><code>export_drive_time_maps.py</code></td><td>Exports a set of drive time maps to PDF, centered on a point, with the layout updated for each ring</td></tr>
+ <tr><td>Transpose to Excel Template</td><td><code>transpose_to_template.py</code></td><td>Copies drive time ring attributes into an Excel template, one column per ring, and sets the page header</td></tr>
+</table>
+
+<h2>Requirements</h2>
+<ul>
+ <li>ArcGIS Pro 3.x</li>
+ <li>A drive time polygon layer with a text field <code>RING_DEFN</code> holding the ring size in minutes (for example <code>5</code>, <code>6.5</code>, <code>7.5</code>)</li>
+ <li>A layout containing:
+  <ul>
+   <li>a text element named <b>Dynamic Drive Time</b> (the title)</li>
+   <li>a text element named <b>Drive Time Ring Text</b> (the legend label)</li>
+   <li>a polygon graphic element named <b>Drive Time Ring Symbol</b> (the legend swatch)</li>
+  </ul>
+ </li>
+</ul>
+<p>You can rename an element in the layout's <b>Contents</b> pane or in its <b>Element</b> properties. All names can be changed in the <b>Configuration</b> section at the top of each script.</p>
+
+<h2>Ring colors</h2>
+<p>Both layout tools recolor the legend swatch's outline based on the ring size:</p>
+<table>
+ <tr><th>Ring (minutes)</th><th>Color</th><th>Hex</th></tr>
+ <tr><td>2 – 6.5</td><td>Blue</td><td><code>#004DA8</code></td></tr>
+ <tr><td>7 – 9</td><td>Purple</td><td><code>#73004C</code></td></tr>
+ <tr><td>9.5 – 14</td><td>Red</td><td><code>#FF0000</code></td></tr>
+ <tr><td>14.5 – 20</td><td>Green</td><td><code>#38A800</code></td></tr>
+ <tr><td>Anything else</td><td>Blue (default)</td><td><code>#004DA8</code></td></tr>
+</table>
+<p>Ranges assume rings come in 0.5-minute steps. Edit <code>RING_COLOR_RANGES</code> in each script to change them.</p>
+
+<h2>Update Drive Time Layout</h2>
+<p>Filter a drive time layer down to one ring, run the tool, and the layout updates to match.</p>
+<table>
+ <tr><th>Layout element</th><th>Example result</th></tr>
+ <tr><td>Title text</td><td><code>7.5 Minute Modified Drive Time</code></td></tr>
+ <tr><td>Legend ring label</td><td><code>7.5 min drive time</code></td></tr>
+ <tr><td>Legend ring symbol outline</td><td>Recolored to that ring's color</td></tr>
+</table>
+<p>If the layer still contains more than one ring value, the tool uses the first one it reads and shows a warning listing all of them. It looks for a layout named <b>Layout</b>; change <code>LAYOUT_NAME</code> to use another.</p>
+
+<h2>Export Drive Time Maps</h2>
+<p>Exports one PDF per map in <code>MAPS_CONFIG</code>, each centered on the first feature of a point layer. By default it exports four:</p>
+<table>
+ <tr><th>Ring</th><th>Zoom</th><th>File name</th></tr>
+ <tr><td>5 min</td><td>In</td><td><code>&lt;State&gt;_&lt;Name&gt;_5min zoom.pdf</code></td></tr>
+ <tr><td>5 min</td><td>Out</td><td><code>&lt;State&gt;_&lt;Name&gt;_5min.pdf</code></td></tr>
+ <tr><td>6.5 min</td><td>Out</td><td><code>&lt;State&gt;_&lt;Name&gt;_6.5min.pdf</code></td></tr>
+ <tr><td>7.5 min</td><td>Out</td><td><code>&lt;State&gt;_&lt;Name&gt;_7.5min.pdf</code></td></tr>
+</table>
+<p>For each map, the tool filters the drive time layer to that ring, centers and scales the map frame, updates the title (for example <code>6.5 Minute Drive Time</code>), legend label and legend symbol color, and exports the layout. When it finishes, or if an export fails, it restores the layer's original definition query.</p>
+<p><code>State</code> and <code>Name</code> are read from the first feature of the drive time layer (change <code>NAME_FIELDS</code> to use other fields). Scales are set in miles per inch, so a zoom-in scale of <code>1</code> means 1 inch on the page equals 1 mile.</p>
+
+<h2>Transpose to Excel Template</h2>
+<p>Takes an Excel export of a feature class (for example, drive time rings after <b>Table To Excel</b>) and writes it into an existing Excel template. Each field becomes a row and each record becomes a column, so a site's rings sit side by side:</p>
+<table>
+ <tr><th></th><th>B</th><th>C</th><th>D</th></tr>
+ <tr><td><b>Ring</b></td><td>5</td><td>6.5</td><td>7.5</td></tr>
+ <tr><td><b>Population</b></td><td>500</td><td>700</td><td>900</td></tr>
+</table>
+<p>Records are sorted by ring size before writing. The tool also sets the center page header of a summary sheet to the site name and state, its address (or its intersection if the address is blank) and today's date.</p>
+<p>Which fields go to which cells comes from a JSON mapping file, so the script works with any template. The real mapping and templates are excluded from the repository with <code>.gitignore</code> and stay local. In ModelBuilder, the output workbook is passed on so the next tool can use it.</p>
+
+<h2>Built with</h2>
+<p>Python, ArcPy (<code>arcpy.mp</code> for layouts and map frames), pandas and openpyxl, packaged as ArcGIS Pro script tools that also run in ModelBuilder.</p>
+
+
+<p><a class="back" href="../#work">← All work</a></p>
+</main>
+</body>
+</html>
