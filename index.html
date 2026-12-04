@@ -48,6 +48,7 @@ nav a:hover{color:var(--mag)}
 /* hero */
 .hero{position:relative;min-height:min(78vh,700px);border-bottom:2px solid var(--ink);display:flex;align-items:flex-end}
 .map{position:absolute;inset:0}
+.map{cursor:crosshair}
 .map svg{width:100%;height:100%;display:block}
 .legend{position:relative;margin:clamp(16px,4vw,56px) max(5vw,16px);max-width:470px;background:var(--panel);border:2px solid var(--ink);padding:26px 28px 24px;box-shadow:8px 8px 0 var(--sea)}
 .legend h1{font-size:clamp(40px,5.4vw,58px)}
@@ -58,6 +59,7 @@ nav a:hover{color:var(--mag)}
 .sw{flex:none;width:26px;height:12px;border:2px solid var(--mag);background:color-mix(in srgb,var(--mag) 22%,transparent)}
 .sw.r{border:0;height:5px;background:var(--road);box-shadow:0 0 0 1.5px var(--soft)}
 .sw.c{border:0;border-top:2px solid var(--brown);background:none;height:2px}
+.sw.pt{width:16px;height:16px;margin-inline:5px;border:3px solid var(--ink);border-radius:50%;background:radial-gradient(circle,var(--ink) 0 2.5px,var(--bg) 3px)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);text-decoration:none;font-weight:800;font-size:15px;background:var(--panel)}
 .btn.main{background:var(--ink);color:var(--bg)}
@@ -126,8 +128,11 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
  .kit{grid-template-columns:none}
  nav .wrap{gap:4px 16px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ring{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ring,.road{animation:none!important;stroke-dashoffset:0}}
 .ring{animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both;transform-box:view-box}
+.road{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.map.done .road{animation:none;stroke-dashoffset:0}
 @keyframes grow{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 </style>
 </head>
@@ -151,6 +156,7 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
   <div class="role">Geospatial developer: Python, spatial data and automation</div>
   <p>I write the code behind spatial analysis: Python and ArcPy tools, automated workflows, and clean data that other people can build on. So far that has been in commercial real estate. Next: spatial data pipelines with PostGIS and web maps in code.</p>
   <ul class="keys">
+   <li><span class="sw pt"></span>Click the map to set a new location</li>
    <li><span class="sw"></span>Analysis layer: drive-time areas</li>
    <li><span class="sw r"></span>Network layer: roads</li>
    <li><span class="sw c"></span>Terrain layer: contours, generated live</li>
@@ -261,27 +267,35 @@ function ring(cx,cy,R,k){
  }
  return d+'Z';
 }
+let site={x:null,y:null};
 function drawMap(){
+ const first=!box.classList.contains('done');
  const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
- const narrow=W<600,cx=narrow?W*.55:W*.68,cy=H*(narrow?.5:.46),U=Math.min(W,H);
+ const narrow=W<600,cx=site.x!==null?site.x*W:(narrow?W*.55:W*.68),cy=site.y!==null?site.y*H:H*(narrow?.5:.46),U=Math.min(W,H);
  const brown=css('--brown'),mag=css('--mag'),road=css('--road'),ink=css('--ink'),bg=css('--bg');
  let s=`<svg xmlns="${NS}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><g fill="none" stroke="${brown}" stroke-linecap="round">`;
  for(let L=.12,n=0;L<1.1;L+=.07,n++)s+=`<path d="${contours(W,H,Math.max(9,W/110),L)}" stroke-width="${n%5===4?1.6:.7}" opacity="${n%5===4?.75:.45}"/>`;
  s+='</g>';
  /* roads */
- const len=U*.62;
+ const len=Math.hypot(W,H)*.65;
  for(const a of roadsA){let d=`M${cx} ${cy}`;
   for(let t=.1;t<=1.6;t+=.1){const an=a+.12*Math.sin(t*3.2);d+=`L${(cx+Math.cos(an)*len*t).toFixed(1)} ${(cy+Math.sin(an)*len*t).toFixed(1)}`}
-  s+=`<path d="${d}" fill="none" stroke="${ink}" stroke-width="5" opacity=".55"/><path d="${d}" fill="none" stroke="${road}" stroke-width="2.6"/>`}
+  s+=`<path class="road" pathLength="1" d="${d}" fill="none" stroke="${ink}" stroke-width="5" opacity=".55"/><path class="road" pathLength="1" d="${d}" fill="none" stroke="${road}" stroke-width="2.6"/>`}
  /* isochrones */
  const R=[U*.13,U*.23,U*.33],lab=['5 min','10 min','15 min'];
- for(let i=2;i>=0;i--)s+=`<path class="ring" style="transform-origin:${cx}px ${cy}px;animation-delay:${(2-i)*.18}s" d="${ring(cx,cy,R[i],i)}" fill="${mag}" fill-opacity=".14" stroke="${mag}" stroke-width="2.2"/>`;
+ for(let i=2;i>=0;i--)s+=`<path class="ring" style="transform-origin:${cx}px ${cy}px;animation-delay:${(first?1:0)+(2-i)*.18}s" d="${ring(cx,cy,R[i],i)}" fill="${mag}" fill-opacity=".14" stroke="${mag}" stroke-width="2.2"/>`;
  for(let i=0;i<3;i++){const th=-Math.PI/2-.95,r=R[i]*.82;
   s+=`<text x="${(cx+r*Math.cos(th)).toFixed(1)}" y="${(cy+r*Math.sin(th)).toFixed(1)}" font-family="Overpass,sans-serif" font-weight="800" font-size="${narrow?12:14}" fill="${mag}" stroke="${bg}" stroke-width="4" paint-order="stroke" text-anchor="middle">${lab[i]}</text>`}
  s+=`<circle cx="${cx}" cy="${cy}" r="8" fill="${bg}" stroke="${ink}" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="3" fill="${ink}"/>`;
  s+=`<text x="${cx+14}" y="${cy+22}" font-family="Overpass,sans-serif" font-weight="800" font-size="14" fill="${ink}" stroke="${bg}" stroke-width="4" paint-order="stroke">Site A</text></svg>`;
  box.innerHTML=s;
+ if(first)setTimeout(()=>box.classList.add('done'),2500);
 }
+box.addEventListener('click',e=>{
+ const r=box.getBoundingClientRect();
+ site={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+ drawMap();
+});
 const mapObs=new ResizeObserver(drawMap);mapObs.observe(box);
 
 /* ---------- project thumbnails (decorative) ---------- */
