@@ -19,8 +19,8 @@
 #lightbox p{margin:0;padding:10px 14px;font-weight:600}
 #lightbox button{position:absolute;top:8px;right:8px;width:44px;height:44px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:800 22px sans-serif;cursor:pointer}
 /* VOICE: calm, competent, technical; a field sheet, not a sales page
-   IDEA: the page behaves like a survey map sheet, with Peter's specialty (drive-time isochrones) as the main figure
-   PICTURE: live-drawn terrain contours with nested 5/10/15-minute drive-time rings around a site
+   IDEA: the page behaves like a survey map sheet, with Peter's specialty (drive time isochrones) as the main figure
+   PICTURE: live-drawn terrain contours with nested 5/10/15-minute drive time rings around a site
    COLOUR and TYPE: land paper, contour brown, sea blue band, magenta route accent; Overpass (highway-sign lettering)
    LAYOUT: full-bleed map hero with a legend panel; work as map plates; cartography strip; toolkit; contact */
 :root{color-scheme:light dark;
@@ -153,11 +153,11 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
  <div class="map" id="map" aria-hidden="true"></div>
  <div class="legend">
   <h1>Peter Maffei</h1>
-  <div class="role">Geospatial developer: Python, spatial data and automation</div>
-  <p>I write the code behind spatial analysis: Python and ArcPy tools, automated workflows, and clean data that other people can build on. So far that has been in commercial real estate. Next: spatial data pipelines with PostGIS and web maps in code.</p>
+  <div class="role">Building the tools, pipelines and maps teams rely on.</div>
+  <p>I'm a GIS analyst in Los Angeles who builds Python tools that take the manual work out of data and mapping projects. My team uses them every day, and they've cut our report production from 30 minutes to 5 minutes. I'm open to new opportunities. Let's talk!</p>
   <ul class="keys">
    <li><span class="sw pt"></span>Click the map to set a new location</li>
-   <li><span class="sw"></span>Analysis layer: drive-time areas</li>
+   <li><span class="sw"></span>Analysis layer: drive time areas</li>
    <li><span class="sw r"></span>Network layer: roads</li>
    <li><span class="sw c"></span>Terrain layer: contours, generated live</li>
   </ul>
@@ -196,7 +196,7 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
    <h2>Toolkit</h2>
    <div class="kit">
     <div><h3>Code and data</h3><p>Python, ArcPy, SQL, custom geoprocessing tools, batch automation, data cleaning and QC</p></div>
-    <div><h3>Spatial analysis</h3><p>Site selection, drive-time and trade-area analysis, demographics, network analysis, raster and terrain modelling</p></div>
+    <div><h3>Spatial analysis</h3><p>Site selection, drive time and trade area analysis, demographics, network analysis, raster and terrain modelling</p></div>
     <div><h3>Platforms</h3><p>ArcGIS Pro, ArcGIS Online, Business Analyst, Network Analyst, ModelBuilder, Google Earth Engine, Blender</p></div>
     <div class="now"><h3>Learning now</h3><p>PostGIS, Git and GitHub, web mapping</p></div>
    </div>
@@ -204,7 +204,7 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
   <div>
    <h2>Experience</h2>
    <ul class="jobs">
-    <li><span class="yr">Now</span><div><b>GIS Analyst, IDS Real Estate Group</b><span>Site selection, trade-area analysis and investment research for commercial real estate; automated workflows and standardized data inputs.</span></div></li>
+    <li><span class="yr">Now</span><div><b>GIS Analyst, IDS Real Estate Group</b><span>Site selection, trade area analysis and investment research for commercial real estate; automated workflows and standardized data inputs.</span></div></li>
     <li><span class="yr">2024</span><div><b>B.A. Geography/GIS&amp;T, UCLA</b><span>Coursework in spatial analysis, remote sensing, hydrology and cartography.</span></div></li>
    </ul>
   </div>
@@ -215,7 +215,7 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
 <footer class="band" id="contact">
  <div class="wrap">
   <h2>Let's talk</h2>
-  <p>Open to GIS analyst, developer, spatial data engineering and location intelligence roles: remote, California or Philadelphia metropolitan area.</p>
+  <p>Looking for a team that needs someone to build tools, automate data work and help people use them. I'm open to solutions, data, GIS, geospatial engineering, project coordination and operations roles, remote, in Los Angeles, or in the Philadelphia metropolitan area.</p>
   <div class="btns">
    <a class="btn main" href="mailto:petermaffei92@gmail.com">Email me</a>
    <a class="btn" href="https://github.com/p-maffei">GitHub</a>
@@ -327,10 +327,10 @@ const projects=[
   d:'Finds driving routes that trade a few extra minutes for curvy, scenic back roads. A scored OpenStreetMap road network in PostGIS and pgRouting, built by a staged pipeline with automated checks and one-step rollback, served through a FastAPI service.',
   tags:['Python','PostGIS','pgRouting','FastAPI','SQL','React Native'],
   links:[['Read the case study','projects/sunday-drive.html'],['Open the app','https://sunday-drive-landing.replit.app/'],['Code on GitHub','https://github.com/p-maffei/Sunday-Drive']]},
-//  {k:'drive',kind:'Python toolbox · open source',t:'ArcGIS drive-time tools',
-//   d:'A set of ArcGIS script tools that process generated drive-time feature classes and attach demographic data, turning a manual site-selection step into a repeatable one.',
+//  {k:'drive',kind:'Python toolbox · open source',t:'ArcGIS drive time tools',
+//   d:'A set of ArcGIS script tools that process generated drive time feature classes and attach demographic data, turning a manual site-selection step into a repeatable one.',
 //   tags:['Python','ArcPy','Network Analyst','Business Analyst'],
-//   links:[['Read the case study','projects/arcgis-drive-time-tools.html'],['Code on GitHub','https://github.com/p-maffei/arc-gis-drive-time-tools']]},
+//   links:[['Read the case study','projects/arcgis-drive time-tools.html'],['Code on GitHub','https://github.com/p-maffei/arc-gis-drive-time-tools']]},
  {k:'ndvi',kind:'Web app · remote sensing',t:'NDVI and image explorer',
  img:'img/ndvi.jpg',
   d:'A Google Earth Engine app that builds a cloud-free Landsat 8 composite for any county worldwide, 2013–2023, and maps vegetation health with NDVI.',
