@@ -174,7 +174,7 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
  <div class="wrap">
   <div class="head">
    <h2>Selected work</h2>
-   <p>Each project opens a short case study: the problem, the data, the method and what it produced.</p>
+   <p>Click on any project to view details.</p>
   </div>
   <div class="plates" id="plates"></div>
  </div>
@@ -195,10 +195,10 @@ footer .btn.main{background:var(--bg);color:var(--ink)}
   <div>
    <h2>Toolkit</h2>
    <div class="kit">
-    <div><h3>Code and data</h3><p>Python, ArcPy, SQL, custom geoprocessing tools, batch automation, data cleaning and QC</p></div>
-    <div><h3>Spatial analysis</h3><p>Site selection, drive time and trade area analysis, demographics, network analysis, raster and terrain modelling</p></div>
+    <div><h3>Code and data</h3><p>Python, ArcPy, SQL, custom geoprocessing tools, batch automation, data cleaning, PostGIS, GitHub, web mapping, and QC</p></div>
+    <div><h3>Spatial analysis</h3><p>Site selection, drive time and trade area analysis, demographics, network analysis, raster and terrain modeling</p></div>
     <div><h3>Platforms</h3><p>ArcGIS Pro, ArcGIS Online, Business Analyst, Network Analyst, ModelBuilder, Google Earth Engine, Blender</p></div>
-    <div class="now"><h3>Learning now</h3><p>PostGIS, Git and GitHub, web mapping</p></div>
+    <div class="now"><h3>Learning now</h3><p>Docker, testing with pytest, Tableau</p></div>
    </div>
   </div>
   <div>
@@ -320,7 +320,7 @@ const svgWrap=(k)=>fix(`<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid
 /* Each project: add img:'img/your-file.jpg' to replace the drawn thumbnail */
 const projects=[
   {k:'wine',kind:'Spatial analysis · viticulture',t:'The California Wine Atlas',
-   d:'Where do California\u2019s growers choose to plant? Terrain under nearly 70,000 vineyard fields, profiled across all 154 AVAs. An open-source Python pipeline built with GeoPandas, GDAL and exactextract that calculates elevation, slope, slope-weighted aspect and heat load from 30m SRTM data, and compares planted land with each AVA as a whole.',
+   d:'Where do California\u2019s growers choose to plant? Terrain under nearly 70,000 vineyard fields, profiled across all 154 AVAs. An open source Python pipeline built with GeoPandas, GDAL and exactextract that calculates elevation, slope, slope-weighted aspect and heat load from 30m SRTM data, and compares planted land with each AVA as a whole.',
   tags:['Python','Zonal statistics','DEM terrain analysis'],links:[['Code on GitHub','https://github.com/p-maffei/california-wine-atlas']]}, 
 {k:'drive',kind:'Routing app · spatial data pipeline',t:'Sunday Drive',
     img:'img/914.jpg',
@@ -333,7 +333,7 @@ const projects=[
 //   links:[['Read the case study','projects/arcgis-drive time-tools.html'],['Code on GitHub','https://github.com/p-maffei/arc-gis-drive-time-tools']]},
  {k:'ndvi',kind:'Web app · remote sensing',t:'NDVI and image explorer',
  img:'img/ndvi.jpg',
-  d:'A Google Earth Engine app that builds a cloud-free Landsat 8 composite for any county worldwide, 2013–2023, and maps vegetation health with NDVI.',
+  d:'A Google Earth Engine app that builds a cloudless Landsat 8 composite for any county worldwide, 2013–2023, and maps vegetation health with NDVI.',
   tags:['JavaScript','Earth Engine API','Landsat 8'],links:[['Read the case study','projects/ndvi-explorer.html'],['Open the app','https://ee-pmaffei.projects.earthengine.app/view/imagery-and-ndvi-explorer-by-peter-maffei'],
   ['Code on GitHub','https://github.com/p-maffei/imagery-and-NDVI-explorer']]},
 ];
